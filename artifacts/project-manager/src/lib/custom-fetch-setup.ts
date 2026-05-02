@@ -1,3 +1,7 @@
+import { setAuthTokenGetter } from "@workspace/api-client-react";
+
+setAuthTokenGetter(() => localStorage.getItem("token"));
+
 const originalFetch = window.fetch.bind(window);
 
 window.fetch = async function patchedFetch(input, init) {
