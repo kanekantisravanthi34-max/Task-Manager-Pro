@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import type { ApiError } from "@workspace/api-client-react";
 
 export default function Register() {
   const [, navigate] = useLocation();
@@ -23,9 +24,30 @@ export default function Register() {
         login(data.token);
         navigate("/");
       },
-      onError: (err: unknown) => {
-        const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-        toast({ title: "Registration failed", description: msg || "Please try again.", variant: "destructive" });
+      onError: (err) => {
+        const apiErr = err as unknown as ApiError<{ message?: string }>;
+        const status = apiErr?.status;
+        const msg = apiErr?.data?.message;
+
+        if (status === 409) {
+          toast({
+            title: "Email already registered",
+            description: "An account with this email already exists. Try signing in instead.",
+            variant: "destructive",
+          });
+        } else if (status === 400) {
+          toast({
+            title: "Invalid details",
+            description: msg || "Please check your inputs and try again.",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Registration failed",
+            description: msg || "Something went wrong. Please try again.",
+            variant: "destructive",
+          });
+        }
       },
     },
   });
@@ -57,6 +79,7 @@ export default function Register() {
               required
               minLength={2}
               autoFocus
+              autoComplete="name"
             />
           </div>
           <div className="space-y-1.5">
@@ -68,6 +91,7 @@ export default function Register() {
               value={email}
               onChange={e => setEmail(e.target.value)}
               required
+              autoComplete="email"
             />
           </div>
           <div className="space-y-1.5">
@@ -80,6 +104,7 @@ export default function Register() {
               onChange={e => setPassword(e.target.value)}
               required
               minLength={8}
+              autoComplete="new-password"
             />
           </div>
           <div className="space-y-1.5">

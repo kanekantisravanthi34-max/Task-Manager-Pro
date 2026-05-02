@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import type { ApiError } from "@workspace/api-client-react";
 
 export default function Login() {
   const [, navigate] = useLocation();
@@ -20,8 +21,24 @@ export default function Login() {
         login(data.token);
         navigate("/");
       },
-      onError: () => {
-        toast({ title: "Login failed", description: "Invalid email or password.", variant: "destructive" });
+      onError: (err) => {
+        const apiErr = err as unknown as ApiError<{ message?: string }>;
+        const status = apiErr?.status;
+        const msg = apiErr?.data?.message;
+
+        if (status === 401) {
+          toast({
+            title: "Login failed",
+            description: "Incorrect email or password. Please try again.",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Login failed",
+            description: msg || "Something went wrong. Please try again.",
+            variant: "destructive",
+          });
+        }
       },
     },
   });
@@ -53,6 +70,7 @@ export default function Login() {
               onChange={e => setEmail(e.target.value)}
               required
               autoFocus
+              autoComplete="email"
             />
           </div>
           <div className="space-y-1.5">
@@ -64,6 +82,7 @@ export default function Login() {
               value={password}
               onChange={e => setPassword(e.target.value)}
               required
+              autoComplete="current-password"
             />
           </div>
           <Button type="submit" className="w-full" disabled={isPending}>
