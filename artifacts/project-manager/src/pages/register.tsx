@@ -20,11 +20,11 @@ export default function Register() {
 
   const { mutate, isPending } = useRegister({
     mutation: {
-      onSuccess: (data) => {
+      onSuccess: (data: any) => {
         login(data.token);
         navigate("/");
       },
-      onError: (err) => {
+      onError: (err: any) => {
         const apiErr = err as unknown as ApiError<{ message?: string }>;
         const status = apiErr?.status;
         const msg = apiErr?.data?.message;

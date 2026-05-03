@@ -80,7 +80,7 @@ export default function Tasks() {
     },
   });
 
-  const filtered = tasks?.filter(t => {
+  const filtered = tasks?.filter((t: any) => {
     if (priorityFilter !== "all" && t.priority !== priorityFilter) return false;
     return true;
   }) ?? [];
@@ -119,7 +119,7 @@ export default function Tasks() {
           <div className="space-y-2">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-14" />)}</div>
         ) : filtered.length > 0 ? (
           <div className="space-y-2">
-            {filtered.map(task => {
+            {filtered.map((task: any) => {
               const isOverdue = task.dueDate && isPast(new Date(task.dueDate as string)) && task.status !== "completed";
               const isHigh = task.priority === "high";
               return (
@@ -213,7 +213,7 @@ export default function Tasks() {
                   <SelectTrigger><SelectValue placeholder="Unassigned" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">Unassigned</SelectItem>
-                    {allUsers?.map(u => <SelectItem key={u.id} value={String(u.id)}>{u.name}</SelectItem>)}
+                    {allUsers?.map((u: any) => <SelectItem key={u.id} value={String(u.id)}>{u.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
@@ -228,7 +228,7 @@ export default function Tasks() {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setEditTask(null)}>Cancel</Button>
-              <Button disabled={updating} onClick={() => updateTask({ taskId: editTask.id, data: { title: editTask.title, description: editTask.description, status: editTask.status, priority: editTask.priority, assigneeId: editTask.assigneeId, dueDate: editTask.dueDate ? new Date(editTask.dueDate as string).toISOString() as unknown as Date : null } })}>
+              <Button disabled={updating} onClick={() => updateTask({ taskId: editTask.id, data: { title: editTask.title, description: editTask.description, status: editTask.status, priority: editTask.priority, assigneeId: editTask.assigneeId, dueDate: editTask.dueDate ? new Date(editTask.dueDate as string).toISOString() as any : null } })}>
                 {updating ? "Saving..." : "Save Changes"}
               </Button>
             </DialogFooter>

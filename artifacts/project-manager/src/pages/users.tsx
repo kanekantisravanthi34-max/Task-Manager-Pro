@@ -60,7 +60,7 @@ export default function Users() {
           <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-14" />)}</div>
         ) : users && users.length > 0 ? (
           <div className="space-y-2">
-            {users.map(u => (
+            {users.map((u: any) => (
               <div key={u.id} className="flex items-center gap-3 p-3.5 rounded-lg border border-border bg-card hover:bg-muted/10 transition-colors">
                 <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                   <span className="text-sm font-semibold text-primary">{u.name[0]?.toUpperCase()}</span>

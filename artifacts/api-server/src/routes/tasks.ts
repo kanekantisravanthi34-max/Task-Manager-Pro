@@ -38,7 +38,7 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.get("/:taskId", requireAuth, async (req: AuthRequest, res) => {
-  const taskId = parseInt(req.params.taskId);
+  const taskId = parseInt(req.params.taskId as string);
   if (isNaN(taskId)) { res.status(400).json({ error: "Invalid ID" }); return; }
   const [task] = await db.select().from(tasksTable).where(eq(tasksTable.id, taskId)).limit(1);
   if (!task) { res.status(404).json({ error: "Not found" }); return; }
@@ -46,7 +46,7 @@ router.get("/:taskId", requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.put("/:taskId", requireAuth, async (req: AuthRequest, res) => {
-  const taskId = parseInt(req.params.taskId);
+  const taskId = parseInt(req.params.taskId as string);
   if (isNaN(taskId)) { res.status(400).json({ error: "Invalid ID" }); return; }
   const parsed = UpdateTaskBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Validation error", message: parsed.error.message }); return; }
@@ -63,7 +63,7 @@ router.put("/:taskId", requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.delete("/:taskId", requireAuth, async (req: AuthRequest, res) => {
-  const taskId = parseInt(req.params.taskId);
+  const taskId = parseInt(req.params.taskId as string);
   if (isNaN(taskId)) { res.status(400).json({ error: "Invalid ID" }); return; }
   await db.delete(tasksTable).where(eq(tasksTable.id, taskId));
   res.status(204).send();

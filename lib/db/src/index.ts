@@ -4,11 +4,11 @@ import * as schema from "./schema";
 import path from "path";
 import { fileURLToPath } from "url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// Resolve DB path relative to the workspace root (two levels up from lib/db/src/)
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+// Navigate from lib/db/src/ up to workspace root
 const workspaceRoot = path.resolve(__dirname, "..", "..", "..");
-const defaultDbPath = `file:${path.join(workspaceRoot, "taskflow.db")}`;
-const dbUrl = process.env.DATABASE_URL || defaultDbPath;
+const dbUrl = process.env.DATABASE_URL || `file:${path.join(workspaceRoot, "taskflow.db")}`;
 
 const client = createClient({ url: dbUrl });
 

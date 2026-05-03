@@ -31,7 +31,7 @@ router.get("/", requireAuth, async (req: AuthRequest, res) => {
       .leftJoin(projectMembersTable, eq(projectMembersTable.projectId, projectsTable.id))
       .where(sql`${projectsTable.ownerId} = ${userId} OR ${projectMembersTable.userId} = ${userId}`)
       .orderBy(projectsTable.createdAt);
-    projects = memberProjects.map(r => r.project);
+    projects = memberProjects.map((r: any) => r.project);
   }
   const enriched = await Promise.all(projects.map(enrichProject));
   res.json(enriched);
@@ -52,7 +52,7 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.get("/:projectId", requireAuth, async (req: AuthRequest, res) => {
-  const projectId = parseInt(req.params.projectId);
+  const projectId = parseInt(req.params.projectId as string);
   if (isNaN(projectId)) { res.status(400).json({ error: "Invalid ID" }); return; }
   const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1);
   if (!project) { res.status(404).json({ error: "Not found" }); return; }
@@ -60,7 +60,7 @@ router.get("/:projectId", requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.put("/:projectId", requireAuth, async (req: AuthRequest, res) => {
-  const projectId = parseInt(req.params.projectId);
+  const projectId = parseInt(req.params.projectId as string);
   if (isNaN(projectId)) { res.status(400).json({ error: "Invalid ID" }); return; }
   const parsed = UpdateProjectBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Validation error", message: parsed.error.message }); return; }
@@ -74,28 +74,28 @@ router.put("/:projectId", requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.delete("/:projectId", requireAuth, async (req: AuthRequest, res) => {
-  const projectId = parseInt(req.params.projectId);
+  const projectId = parseInt(req.params.projectId as string);
   if (isNaN(projectId)) { res.status(400).json({ error: "Invalid ID" }); return; }
   await db.delete(projectsTable).where(eq(projectsTable.id, projectId));
   res.status(204).send();
 });
 
 router.get("/:projectId/members", requireAuth, async (req: AuthRequest, res) => {
-  const projectId = parseInt(req.params.projectId);
+  const projectId = parseInt(req.params.projectId as string);
   if (isNaN(projectId)) { res.status(400).json({ error: "Invalid ID" }); return; }
   const members = await db
     .select({ userId: projectMembersTable.userId, projectId: projectMembersTable.projectId, joinedAt: projectMembersTable.joinedAt, user: usersTable })
     .from(projectMembersTable)
     .innerJoin(usersTable, eq(usersTable.id, projectMembersTable.userId))
     .where(eq(projectMembersTable.projectId, projectId));
-  res.json(members.map(m => ({
+  res.json(members.map((m: any) => ({
     userId: m.userId, projectId: m.projectId, joinedAt: m.joinedAt,
     user: { id: m.user.id, name: m.user.name, email: m.user.email, role: m.user.role, createdAt: m.user.createdAt },
   })));
 });
 
 router.post("/:projectId/members", requireAuth, async (req: AuthRequest, res) => {
-  const projectId = parseInt(req.params.projectId);
+  const projectId = parseInt(req.params.projectId as string);
   if (isNaN(projectId)) { res.status(400).json({ error: "Invalid ID" }); return; }
   const parsed = AddProjectMemberBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Validation error", message: parsed.error.message }); return; }
@@ -111,8 +111,8 @@ router.post("/:projectId/members", requireAuth, async (req: AuthRequest, res) =>
 });
 
 router.delete("/:projectId/members/:userId", requireAuth, async (req: AuthRequest, res) => {
-  const projectId = parseInt(req.params.projectId);
-  const userId = parseInt(req.params.userId);
+  const projectId = parseInt(req.params.projectId as string);
+  const userId = parseInt(req.params.userId as string);
   if (isNaN(projectId) || isNaN(userId)) { res.status(400).json({ error: "Invalid ID" }); return; }
   await db.delete(projectMembersTable)
     .where(and(eq(projectMembersTable.projectId, projectId), eq(projectMembersTable.userId, userId)));

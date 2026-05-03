@@ -16,7 +16,7 @@ router.get("/", requireAuth, requireRole("admin", "manager"), async (_req, res) 
 });
 
 router.get("/:userId", requireAuth, async (req: AuthRequest, res) => {
-  const userId = parseInt(req.params.userId);
+  const userId = parseInt(req.params.userId as string);
   if (isNaN(userId)) { res.status(400).json({ error: "Invalid user ID" }); return; }
   const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
   if (!user) { res.status(404).json({ error: "Not found" }); return; }
@@ -24,7 +24,7 @@ router.get("/:userId", requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.patch("/:userId", requireAuth, requireRole("admin"), async (req: AuthRequest, res) => {
-  const userId = parseInt(req.params.userId);
+  const userId = parseInt(req.params.userId as string);
   if (isNaN(userId)) { res.status(400).json({ error: "Invalid user ID" }); return; }
   const parsed = UpdateUserBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Validation error", message: parsed.error.message }); return; }

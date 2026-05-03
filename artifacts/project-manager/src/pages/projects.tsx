@@ -74,7 +74,7 @@ export default function Projects() {
           </div>
         ) : projects && projects.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {projects.map(project => (
+            {projects.map((project: any) => (
               <Card key={project.id} className="border border-card-border shadow-xs hover:shadow-sm transition-shadow group">
                 <CardHeader className="pb-2">
                   <div className="flex items-start gap-3">

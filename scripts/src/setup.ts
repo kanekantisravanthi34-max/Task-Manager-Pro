@@ -3,8 +3,11 @@ import bcrypt from "bcryptjs";
 import path from "path";
 import { fileURLToPath } from "url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dbPath = process.env.DATABASE_URL || `file:${path.join(__dirname, "..", "..", "taskflow.db")}`;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+// Navigate from scripts/src/ up to workspace root
+const workspaceRoot = path.resolve(__dirname, "..", "..");
+const dbPath = process.env.DATABASE_URL || `file:${path.join(workspaceRoot, "taskflow.db")}`;
 
 console.log(`📂 Database path: ${dbPath}`);
 

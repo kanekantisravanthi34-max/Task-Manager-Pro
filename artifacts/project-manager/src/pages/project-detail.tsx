@@ -108,8 +108,8 @@ export default function ProjectDetail() {
     return <Layout><div className="p-6 text-muted-foreground">Project not found</div></Layout>;
   }
 
-  const memberIds = new Set(members?.map(m => m.userId) ?? []);
-  const nonMembers = allUsers?.filter(u => !memberIds.has(u.id)) ?? [];
+  const memberIds = new Set(members?.map((m: any) => m.userId) ?? []);
+  const nonMembers = allUsers?.filter((u: any) => !memberIds.has(u.id)) ?? [];
 
   return (
     <Layout>
@@ -152,7 +152,7 @@ export default function ProjectDetail() {
               <div className="space-y-2">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-14" />)}</div>
             ) : tasks && tasks.length > 0 ? (
               <div className="space-y-2">
-                {tasks.map(task => {
+                {tasks.map((task: any) => {
                   const isOverdue = task.dueDate && isPast(new Date(task.dueDate)) && task.status !== "completed";
                   return (
                     <div key={task.id} className="flex items-center gap-3 p-3 rounded-lg border border-border bg-card hover:bg-muted/20 transition-colors">
@@ -196,7 +196,7 @@ export default function ProjectDetail() {
               )}
             </div>
             <div className="space-y-1.5">
-              {members?.map(m => (
+              {members?.map((m: any) => (
                 <div key={m.userId} className="flex items-center gap-2.5 p-2.5 rounded-lg border border-border bg-card">
                   <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                     <span className="text-xs font-medium text-primary">{m.user.name[0]?.toUpperCase()}</span>
@@ -248,7 +248,7 @@ export default function ProjectDetail() {
                   <SelectTrigger><SelectValue placeholder="None" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">None</SelectItem>
-                    {members?.map(m => <SelectItem key={m.userId} value={String(m.userId)}>{m.user.name}</SelectItem>)}
+                    {members?.map((m: any) => <SelectItem key={m.userId} value={String(m.userId)}>{m.user.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
@@ -260,7 +260,7 @@ export default function ProjectDetail() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setTaskOpen(false)}>Cancel</Button>
-            <Button disabled={!taskTitle || creatingTask} onClick={() => createTask({ data: { title: taskTitle, description: taskDesc, projectId, assigneeId: taskAssignee ? parseInt(taskAssignee) : undefined, priority: taskPriority as "low" | "medium" | "high", dueDate: taskDue ? new Date(taskDue).toISOString() as unknown as Date : undefined } })}>
+            <Button disabled={!taskTitle || creatingTask} onClick={() => createTask({ data: { title: taskTitle, description: taskDesc, projectId, assigneeId: taskAssignee ? parseInt(taskAssignee) : undefined, priority: taskPriority as "low" | "medium" | "high", dueDate: taskDue ? new Date(taskDue).toISOString() as any : undefined } })}>
               {creatingTask ? "Creating..." : "Create Task"}
             </Button>
           </DialogFooter>
@@ -277,7 +277,7 @@ export default function ProjectDetail() {
               <Select value={memberUserId} onValueChange={setMemberUserId}>
                 <SelectTrigger><SelectValue placeholder="Select a user" /></SelectTrigger>
                 <SelectContent>
-                  {nonMembers.map(u => <SelectItem key={u.id} value={String(u.id)}>{u.name} ({u.email})</SelectItem>)}
+                  {nonMembers.map((u: any) => <SelectItem key={u.id} value={String(u.id)}>{u.name} ({u.email})</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
